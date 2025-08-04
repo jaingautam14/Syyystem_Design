@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Management Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 15px 20px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .response-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .response-container h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        #response {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            min-height: 100px;
+        }
+        
+        .current-cookies {
+            background: #e6fffa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #38b2ac;
+        }
+        
+        .current-cookies h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        #currentCookies {
+            font-family: 'Courier New', monospace;
+            color: #2d3748;
+        }
+        
+        .info-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box p {
+            margin-bottom: 10px;
+            color: #856404;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍪 Cookie Management Demo</h1>
+        
+        <div class="info-box">
+            <p><strong>📋 Instructions:</strong></p>
+            <p>• Click the buttons below to perform CRUD operations on cookies</p>
+            <p>• Open Browser DevTools → Application → Cookies to see cookies being created/deleted</p>
+            <p>• The response section shows server responses</p>
+        </div>
+        
+        <div class="buttons-grid">
+            <button onclick="createCookie()">Create Cookie</button>
+            <button onclick="readCookie()">Read Cookie</button>
+            <button onclick="updateCookie()">Update Cookie</button>
+            <button onclick="deleteCookie()">Delete Cookie</button>
+            <button onclick="getAllCookies()">View All Cookies</button>
+            <button onclick="createMultiple()">Create Multiple</button>
+            <button onclick="deleteAll()">Delete All</button>
+            <button onclick="refreshCookies()">Refresh View</button>
+        </div>
+        
+        <div class="current-cookies">
+            <h3>Current Browser Cookies:</h3>
+            <div id="currentCookies">Loading...</div>
+        </div>
+        
+        <div class="response-container">
+            <h3>Server Response:</h3>
+            <div id="response">Click any button above to see the server response...</div>
+        </div>
+    </div>
+
+    <script>
+        // Function to make API calls
+        async function makeRequest(endpoint) {
+            try {
+                const response = await fetch(endpoint);
+                const data = await response.json();
+                document.getElementById('response').textContent = JSON.stringify(data, null, 2);
+                refreshCookies(); // Update cookie display
+                return data;
+            } catch (error) {
+                document.getElementById('response').textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // Cookie CRUD operations
+        function createCookie() {
+            makeRequest('/createcookie');
+        }
+
+        function readCookie() {
+            makeRequest('/readcookie');
+        }
+
+        function updateCookie() {
+            makeRequest('/updatecookie');
+        }
+
+        function deleteCookie() {
+            makeRequest('/deletecookie');
+        }
+
+        function getAllCookies() {
+            makeRequest('/allcookies');
+        }
+
+        function createMultiple() {
+            makeRequest('/createmultiple');
+        }
+
+        function deleteAll() {
+            makeRequest('/deleteall');
+        }
+
+        // Function to display current browser cookies
+        function refreshCookies() {
+            const cookies = document.cookie;
+            const cookieDisplay = document.getElementById('currentCookies');
+            
+            if (cookies) {
+                const cookieArray = cookies.split(';').map(cookie => {
+                    const [name, value] = cookie.trim().split('=');
+                    return `${name} = ${value}`;
+                });
+                cookieDisplay.innerHTML = cookieArray.join('<br>');
+            } else {
+                cookieDisplay.textContent = 'No cookies found in browser';
+            }
+        }
+
+        // Initial load
+        refreshCookies();
+        
+        // Auto-refresh cookies every 2 seconds
+        setInterval(refreshCookies, 2000);
+    </script>
+</body>
+</html>
